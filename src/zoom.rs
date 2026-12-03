@@ -95,6 +95,7 @@ impl ZoomLevel {
                 show_columns: false,
                 show_types: false,
                 show_flags: false,
+                show_not_null: false,
                 show_nullability: false,
                 show_defaults: false,
                 two_line_columns: false,
@@ -103,7 +104,8 @@ impl ZoomLevel {
                 border_style: Style::new().fg(Color::DarkGray),
                 name_style: Style::new(),
                 type_style: Style::new(),
-                flag_style: Style::new().fg(Color::DarkGray),
+                flag_style: Style::new().fg(Color::Red),
+                not_null_style: Style::new().fg(Color::DarkGray),
                 detail_style: Style::new().fg(Color::DarkGray),
             },
             ZoomLevel::Out1 => ZoomParams {
@@ -115,6 +117,7 @@ impl ZoomLevel {
                 show_columns: true,
                 show_types: false,
                 show_flags: true,
+                show_not_null: true,
                 show_nullability: false,
                 show_defaults: false,
                 two_line_columns: false,
@@ -123,7 +126,8 @@ impl ZoomLevel {
                 border_style: Style::new().fg(Color::DarkGray),
                 name_style: Style::new(),
                 type_style: Style::new(),
-                flag_style: Style::new().fg(Color::Yellow),
+                flag_style: Style::new().fg(Color::Red),
+                not_null_style: Style::new().fg(Color::Yellow),
                 detail_style: Style::new().fg(Color::DarkGray),
             },
             ZoomLevel::Normal => ZoomParams {
@@ -135,6 +139,7 @@ impl ZoomLevel {
                 show_columns: true,
                 show_types: true,
                 show_flags: true,
+                show_not_null: true,
                 show_nullability: false,
                 show_defaults: false,
                 two_line_columns: false,
@@ -143,7 +148,8 @@ impl ZoomLevel {
                 border_style: Style::new().fg(Color::DarkGray),
                 name_style: Style::new(),
                 type_style: Style::new().fg(Color::Cyan),
-                flag_style: Style::new().fg(Color::Yellow),
+                flag_style: Style::new().fg(Color::Red),
+                not_null_style: Style::new().fg(Color::Yellow),
                 detail_style: Style::new().fg(Color::DarkGray),
             },
             ZoomLevel::In1 => ZoomParams {
@@ -155,6 +161,7 @@ impl ZoomLevel {
                 show_columns: true,
                 show_types: true,
                 show_flags: true,
+                show_not_null: true,
                 show_nullability: true,
                 show_defaults: true,
                 two_line_columns: true,
@@ -166,7 +173,8 @@ impl ZoomLevel {
                 border_style: Style::new().fg(Color::Gray),
                 name_style: Style::new().add_modifier(Modifier::BOLD),
                 type_style: Style::new().fg(Color::Cyan),
-                flag_style: Style::new().fg(Color::Yellow),
+                flag_style: Style::new().fg(Color::Red),
+                not_null_style: Style::new().fg(Color::Yellow),
                 detail_style: Style::new()
                     .fg(Color::DarkGray)
                     .add_modifier(Modifier::ITALIC),
@@ -197,6 +205,8 @@ pub struct ZoomParams {
     pub show_types: bool,
     /// Append the `PK` / `FK` / `PK,FK` chip.
     pub show_flags: bool,
+    /// Append the `NN` chip on `NOT NULL` columns, after the key chip.
+    pub show_not_null: bool,
     /// Append `NULL` / `NOT NULL` (second line).
     pub show_nullability: bool,
     /// Append `= <default>` (second line).
@@ -210,6 +220,7 @@ pub struct ZoomParams {
     pub name_style: Style,
     pub type_style: Style,
     pub flag_style: Style,
+    pub not_null_style: Style,
     pub detail_style: Style,
 }
 

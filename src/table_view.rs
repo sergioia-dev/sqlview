@@ -25,6 +25,8 @@ pub enum SegmentRole {
     Type,
     /// The `PK` / `FK` / `PK,FK` chip.
     Flag,
+    /// The `NN` chip on `NOT NULL` columns.
+    NotNull,
     /// Nullability and default text at the closest zoom levels.
     Detail,
     /// Alignment filler; carries no style.
@@ -179,6 +181,12 @@ pub fn measure(table: &Table, params: &ZoomParams) -> TableLayout {
                 );
                 segments.push(Segment::new(SegmentRole::Flag, column.key.marker()));
             }
+            // `NN` follows the key chip instead of getting a padded column of its
+            // own: box width is the scarce resource here.
+            if params.show_not_null && !column.nullable {
+                push_padded(&mut segments, 1);
+                segments.push(Segment::new(SegmentRole::NotNull, "NN"));
+            }
             rows.push(Row {
                 kind: RowKind::ColumnName { index },
                 y: 0,
@@ -267,6 +275,7 @@ fn segment_style(role: SegmentRole, params: &ZoomParams) -> ratatui::style::Styl
         SegmentRole::Name => params.name_style,
         SegmentRole::Type => params.type_style,
         SegmentRole::Flag => params.flag_style,
+        SegmentRole::NotNull => params.not_null_style,
         SegmentRole::Detail => params.detail_style,
         SegmentRole::Padding => ratatui::style::Style::new(),
     }
@@ -308,6 +317,7 @@ mod tests {
     use crate::canvas::BorderChars;
     use crate::model::{Column, KeyKind};
     use crate::zoom::ZoomLevel;
+    use ratatui::style::Color;
 
     fn orders() -> Table {
         Table::new("orders")
@@ -411,6 +421,29 @@ mod tests {
         assert_eq!(starts.len(), 3);
         assert!(starts.iter().all(|start| *start == starts[0]));
         assert_eq!(starts[0], layout.type_column);
+    }
+
+    #[test]
+    fn not_null_columns_get_an_nn_chip_and_nullable_ones_do_not() {
+        let layout = measure(&orders(), &ZoomLevel::Normal.params());
+        let has_nn: Vec<bool> = layout
+            .rows
+            .iter()
+            .filter(|row| matches!(row.kind, RowKind::ColumnName { .. }))
+            .map(|row| row.segments.iter().any(|segment| segment.text == "NN"))
+            .collect();
+        // `id` and `customer_id` are NOT NULL, `placed_at` is nullable.
+        assert_eq!(has_nn, vec![true, true, false]);
+        // Key chips are red; the `NN` chip keeps its own, quieter colour.
+        let params = ZoomLevel::Normal.params();
+        assert_eq!(segment_style(SegmentRole::Flag, &params).fg, Some(Color::Red));
+        assert_ne!(segment_style(SegmentRole::NotNull, &params).fg, Some(Color::Red));
+        // The farthest level shows neither columns nor chips.
+        let far = measure(&orders(), &ZoomLevel::Out2.params());
+        assert!(far
+            .rows
+            .iter()
+            .all(|row| row.segments.iter().all(|segment| segment.text != "NN")));
     }
 
     #[test]

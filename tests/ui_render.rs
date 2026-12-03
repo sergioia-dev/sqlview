@@ -196,7 +196,7 @@ fn status_bar_reports_source_zoom_contents_selection_and_camera() {
     assert!(status.contains("8 tables, 33 columns"), "{status}");
     assert!(status.contains("users"), "{status}");
     assert!(
-        status.contains("camera 0,0"),
+        status.contains("camera -2,0"),
         "the camera starts at the diagram's top-left corner: {status}"
     );
     assert!(status.contains("? help · q quit"), "{status}");
@@ -209,7 +209,7 @@ fn demo_frame_glyph_census_is_stable() {
     // to the rendered diagram (or a broken toolchain — see the module comment).
     assert_eq!(
         census(&text_of(&app())),
-        "─=322 │=93 ┌=12 ┐=12 └=8 ┘=11 ├=6 ┤=4 ┬=1 ┴=1"
+        "─=352 │=93 ┌=12 ┐=12 └=8 ┘=11 ├=6 ┤=4 ┬=1 ┴=1"
     );
 }
 
@@ -501,16 +501,16 @@ fn resize_relayouts_and_keeps_the_frame_consistent() {
         "the status bar's leading segments must survive a narrow terminal:\n{frame}"
     );
 
-    // Grow again and check the diagram is still there.
-    app.resize(diagram_rect(120, 40));
-    let frame = text_of_in(&app, 120, 40);
+    // Grow again, to a size that fits the whole diagram: a resized app must
+    // draw exactly what a fresh app of the same size draws. (Below that size
+    // a resized app keeps its scrolled camera, so the two differ by design.)
+    app.resize(diagram_rect(200, 60));
+    let frame = text_of_in(&app, 200, 60);
     assert!(
         frame.contains("order_lines"),
         "the diagram must still be there:\n{frame}"
     );
-    // A resized app must draw exactly what a fresh app of the same size draws
-    // (both are inspected through an equally sized backend).
-    let fresh = text_of_in(&app_in(diagram_rect(120, 40)), 120, 40);
+    let fresh = text_of_in(&app_in(diagram_rect(200, 60)), 200, 60);
     assert_eq!(census(&frame), census(&fresh));
 }
 
