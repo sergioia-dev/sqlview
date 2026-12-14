@@ -178,6 +178,10 @@ The viewer is read-only and single-schema: it never writes to the database and
 does not diff two schemas. Highlighting a foreign key when its table is selected,
 diagram export (PNG/SVG) and schema diffing are deliberately parked.
 
+## Support
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z0B52C58TB)
+
 ## License
 
 MIT.
